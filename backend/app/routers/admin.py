@@ -644,16 +644,21 @@ def publish_to_github(
             text=True,
             env=env,
         )
+        # The Pages deploy workflow only builds from main, so the current
+        # branch's HEAD must land on origin/main. Pushing the local `main`
+        # branch would ship whatever stale checkout it has.
         push_main = subprocess.run(
-            ["git", "push", "origin", "main"],
+            ["git", "push", "origin", "HEAD:main"],
             cwd=root_dir,
             capture_output=True,
             text=True,
             env=env,
         )
 
-        if push_feat.returncode != 0 and push_main.returncode != 0:
-            err_msg = push_feat.stderr.strip() or push_main.stderr.strip() or "Git push failed"
+        # The main push is the one that triggers the deploy, so a failure
+        # there must surface even if the feature-branch push succeeded.
+        if push_main.returncode != 0:
+            err_msg = push_main.stderr.strip() or "Git push failed"
             if "could not read Username" in err_msg or "Authentication failed" in err_msg:
                 err_msg = "Git credentials not stored on server. Run 'git push' in terminal once to save GitHub credentials."
             return RedirectResponse(
