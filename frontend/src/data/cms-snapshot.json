@@ -49,7 +49,7 @@
     {
       "degree": "M.Sc. in Applied Statistics & Data Science",
       "school": "Jahangirnagar University, Dhaka",
-      "note": "CGPA: 3.77 / 4.00 (Completed) · Curriculum: Statistical Inference, Machine Learning, Spatial Statistics, Time-Series Analysis, High-Dimensional Inference, Bioinformatics",
+      "note": "CGPA: 3.77 / 4.00 (Course Completed) · Curriculum: Statistical Inference, Machine Learning, Spatial Statistics, Time-Series Analysis, High-Dimensional Inference, Bioinformatics",
       "year": "2026"
     },
     {
@@ -74,23 +74,6 @@
         "Environmental Health",
         "Elsevier",
         "Heavy Metals"
-      ],
-      "featured": true
-    },
-    {
-      "id": 2,
-      "platform": "article",
-      "platformLabel": "Article / Blog",
-      "title": "The Role of Artificial Intelligence in Detecting Myocardial Infarction: A Scoping Review",
-      "description": "Submitted to Springer Nature (November 2026). Co-corresponding author. 2,528 records screened, 32 studies included under PRISMA-ScR.",
-      "url": "",
-      "videoId": null,
-      "thumbnail": null,
-      "publishedAt": "2026",
-      "tags": [
-        "Artificial Intelligence",
-        "Cardiology",
-        "PRISMA-ScR"
       ],
       "featured": true
     },
