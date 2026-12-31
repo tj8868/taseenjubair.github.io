@@ -12,7 +12,7 @@
     "accentColor": "#f0883e"
   },
   "about": {
-    "lead": "Public health, health metrics, and AI engineering professional with an interdisciplinary background across civil engineering, applied statistics, and public health informatics. Experienced in architecting automated health ingestion pipelines, predictive modeling, environmental risk assessments, and structured evidence synthesis (PRISMA-ScR).",
+    "lead": "I work on adapting language models to public health and environmental risk data. My background is in civil engineering, statistics, and health informatics, and much of my recent work has been building pipelines for health data collection and structured evidence reviews (PRISMA-ScR). I want to pursue a PhD studying how these models can work in areas where data is limited and getting it wrong matters.",
     "sections": [
       {
         "heading": "Research & Professional Focus",
