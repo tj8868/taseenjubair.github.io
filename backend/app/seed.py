@@ -63,8 +63,18 @@ _INTERESTS = [
 ]
 
 _EDUCATION = [
-    ("M.Sc. Applied Statistics & Data Science", "Jahangirnagar University, Dhaka", "Thesis programme", "Expected 2026"),
-    ("B.Sc. Civil Engineering", "Rajshahi University of Engineering & Technology (RUET)", "", "2021"),
+    (
+        "M.Sc. Applied Statistics & Data Science",
+        "Jahangirnagar University, Dhaka",
+        "Thesis programme",
+        "Expected 2026",
+    ),
+    (
+        "B.Sc. Civil Engineering",
+        "Rajshahi University of Engineering & Technology (RUET)",
+        "",
+        "2021",
+    ),
     ("Higher Secondary Certificate", "Notre Dame College, Dhaka", "", "2013"),
 ]
 

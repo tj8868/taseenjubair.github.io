@@ -209,8 +209,8 @@ def profile_save(
             try:
                 frontend_assets.mkdir(parents=True, exist_ok=True)
                 shutil.copy(target_backend, frontend_assets / safe_name)
-            except Exception:
-                pass
+            except Exception as e:
+                print(f"[cms] Warning: could not copy photo to frontend assets: {e}")
 
             photo = f"assets/{safe_name}"
 
@@ -625,8 +625,10 @@ def publish_to_github(
         # 1. Commit changes
         subprocess.run(["git", "add", "-A"], cwd=root_dir, check=True)
         # Check if there are changes to commit
+        # check=False on purpose: a non-zero exit here means "staged changes
+        # exist", which is the normal signal we branch on below.
         diff_check = subprocess.run(
-            ["git", "diff", "--cached", "--quiet"], cwd=root_dir
+            ["git", "diff", "--cached", "--quiet"], cwd=root_dir, check=False
         )
         if diff_check.returncode != 0:
             subprocess.run(
@@ -637,12 +639,15 @@ def publish_to_github(
 
         # 2. Push to current branch and main
         env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
-        push_feat = subprocess.run(
+        # check=False on purpose: a failed feature-branch push must not abort
+        # the deploy, because the main push below is what triggers Pages.
+        _push_feat = subprocess.run(
             ["git", "push", "origin", "feat/content-backend"],
             cwd=root_dir,
             capture_output=True,
             text=True,
             env=env,
+            check=False,
         )
         # The Pages deploy workflow only builds from main, so the current
         # branch's HEAD must land on origin/main. Pushing the local `main`
@@ -653,6 +658,7 @@ def publish_to_github(
             capture_output=True,
             text=True,
             env=env,
+            check=False,
         )
 
         # The main push is the one that triggers the deploy, so a failure
@@ -660,7 +666,10 @@ def publish_to_github(
         if push_main.returncode != 0:
             err_msg = push_main.stderr.strip() or "Git push failed"
             if "could not read Username" in err_msg or "Authentication failed" in err_msg:
-                err_msg = "Git credentials not stored on server. Run 'git push' in terminal once to save GitHub credentials."
+                err_msg = (
+                    "Git credentials not stored on server. "
+                    "Run 'git push' in terminal once to save GitHub credentials."
+                )
             return RedirectResponse(
                 f"/back?error={urllib.parse.quote_plus(err_msg)}",
                 status_code=status.HTTP_303_SEE_OTHER,
