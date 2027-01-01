@@ -1,4 +1,4 @@
-﻿# Portfolio v2: H M Taseen Jubair Bhuiyan
+﻿# Portfolio: H M Taseen Jubair Bhuiyan
 
 A static personal site built with **Astro 5** and **Tailwind CSS v4**. Five pages
 (About, Content, Publications, Experience, CV), a muted green dark/light theme, and
