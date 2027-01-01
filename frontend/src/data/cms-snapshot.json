@@ -3,13 +3,13 @@
     "name": "H.M. Taseen Jubair Bhuiyan",
     "shortName": "T. J. Bhuiyan",
     "kicker": "AI Engineering · Data Science ·  Environmental Engineering · Public Health Engineering",
-    "role": "Public Health & AI Researcher",
+    "role": "AI Engineer",
     "location": "Dhaka, Bangladesh",
-    "bio": "AI Engineer & Researcher | Physics-Informed AI | Environmental Engineering | Public Health | Remote Sensing",
+    "bio": "AI Engineeri| Physics-Informed AI Research| Environmental Engineering | Public Health | GIS & Remote Sensing",
     "photo": "assets/profile.jpg",
     "photoAlt": "Portrait of H M Taseen Jubair Bhuiyan",
     "resume": "assets/cv.pdf",
-    "accentColor": "#f0883e"
+    "accentColor": "#10b981"
   },
   "about": {
     "lead": "I work on adapting language models to public health and environmental risk data. My background is in civil engineering, statistics, and health informatics, and much of my recent work has been building pipelines for health data collection and structured evidence reviews (PRISMA-ScR). I want to pursue a PhD studying how these models can work in areas where data is limited and getting it wrong matters.",
