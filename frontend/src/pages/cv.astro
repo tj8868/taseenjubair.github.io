@@ -8,13 +8,14 @@ const { profile } = await getSite();
 const cvPdfUrl = url(profile.resume || "assets/cv.pdf");
 const description = `Curriculum vitae of ${profile.name}: Public Health & AI Researcher.`;
 
-// Pre-rendered high-resolution pages (180 DPI crisp text)
-// Guaranteed 100% browser compatibility across all browsers, mobile devices, and ad blockers
-const pages = [
-  url("assets/cv-page-1.png"),
-  url("assets/cv-page-2.png"),
-  url("assets/cv-page-3.png"),
-];
+// Malan-style embed (cs.harvard.edu/malan/cv): the vendored pdf.js viewer
+// renders the live PDF inside an iframe, so replacing assets/cv.pdf updates
+// this page with no re-render step.
+//   pagemode=none  - keeps the thumbnail/outline sidebar closed on load
+//   zoom=page-width - scales the CV to fill the frame at every width
+const viewerSrc = `${url("vendor/pdfjs/web/viewer.html")}?file=${encodeURIComponent(
+  cvPdfUrl
+)}#pagemode=none&zoom=page-width`;
 ---
 
 <BaseLayout title="CV" description={description}>
@@ -48,24 +49,38 @@ const pages = [
     </div>
   </section>
 
-  <!-- Seamless Document Reader (Zero plugin dependency, zero iframe blocks) -->
-  <div class="w-full flex flex-col items-center gap-6">
-    {
-      pages.map((pageSrc, idx) => (
-        <article class="w-full max-w-4xl rounded-xl overflow-hidden border border-[var(--border)] bg-white shadow-2xl transition-transform">
-          <header class="sr-only">
-            <h3>Page {idx + 1}</h3>
-          </header>
-          <img
-            src={pageSrc}
-            alt={`Curriculum Vitae page ${idx + 1} - H.M. Taseen Jubair Bhuiyan`}
-            loading={idx === 0 ? "eager" : "lazy"}
-            decoding="async"
-            class="w-full h-auto block"
-          />
-        </article>
-      ))
-    }
+  <!-- Malan-style sharp, responsive PDF.js frame -->
+  <div class="w-full max-w-3xl mx-auto">
+    <div class="no-print flex justify-end mb-1.5">
+      <a
+        href={cvPdfUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Open CV PDF in a new tab"
+        class="text-xs text-[var(--muted)] hover:text-[var(--fg-strong)] hover:underline"
+      >
+        Open ↗
+      </a>
+    </div>
+
+    <article class="w-full border border-[var(--border)] bg-white overflow-hidden">
+      <header class="sr-only">
+        <h3>Curriculum Vitae</h3>
+      </header>
+      <iframe
+        src={viewerSrc}
+        title={`Curriculum Vitae - ${profile.name}`}
+        class="block w-full border-0 h-[75dvh] min-h-[480px] md:h-auto md:aspect-[8.5/11] lg:max-h-[85dvh]"
+        loading="eager"
+      ></iframe>
+    </article>
+
+    <p class="mt-2 text-xs text-[var(--muted)] md:hidden text-center no-print">
+      Having trouble scrolling on mobile?
+      <a href={cvPdfUrl} target="_blank" rel="noopener noreferrer" class="underline text-[var(--accent)]">
+        Open the full PDF
+      </a>.
+    </p>
   </div>
 
   <div class="mt-8 mb-4 text-center no-print">
