@@ -1,5 +1,6 @@
 """Server-rendered admin panel mounted at /back."""
 
+import hashlib
 import json
 import os
 import secrets
@@ -24,6 +25,7 @@ templates = Jinja2Templates(directory=str(Path(__file__).resolve().parent.parent
 
 SESSION_USER_KEY = "admin_user_id"
 SESSION_CSRF_KEY = "csrf_token"
+SESSION_PWFP_KEY = "admin_pw_fingerprint"
 
 
 # ── auth helpers ─────────────────────────────────────────────────────────────
@@ -43,12 +45,26 @@ def check_csrf(request: Request, submitted: str) -> None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Invalid or expired form token")
 
 
+def _pw_fingerprint(user: models.AdminUser) -> str:
+    """Binds a session to the password hash it was created under.
+
+    When the password changes, the hash changes, so every previously issued
+    session stops matching and is logged out on its next request.
+    """
+    return hashlib.sha256(user.password_hash.encode("utf-8")).hexdigest()
+
+
 def current_admin(request: Request, db: Session = Depends(get_db)) -> models.AdminUser:
     """Redirects to the login page instead of returning a bare 401."""
     user_id = request.session.get(SESSION_USER_KEY)
     user = db.get(models.AdminUser, user_id) if user_id else None
-    if user is None:
+    fingerprint_ok = (
+        user is not None
+        and request.session.get(SESSION_PWFP_KEY) == _pw_fingerprint(user)
+    )
+    if not fingerprint_ok:
         request.session.pop(SESSION_USER_KEY, None)
+        request.session.pop(SESSION_PWFP_KEY, None)
         raise HTTPException(
             status.HTTP_303_SEE_OTHER, headers={"Location": "/back/login"}
         )
@@ -120,6 +136,7 @@ def login(
     request.session.clear()
     request.session[SESSION_USER_KEY] = user.id
     request.session[SESSION_CSRF_KEY] = secrets.token_urlsafe(32)
+    request.session[SESSION_PWFP_KEY] = _pw_fingerprint(user)
     return RedirectResponse("/back", status_code=status.HTTP_303_SEE_OTHER)
 
 
@@ -590,7 +607,10 @@ def change_password(
         )
     admin.password_hash = hash_password(new_password)
     db.commit()
-    return back_to("/account", "Password changed")
+    # A password change invalidates every session, including this one: send
+    # the admin back to the login screen to sign in with the new password.
+    request.session.clear()
+    return RedirectResponse("/back/login", status_code=status.HTTP_303_SEE_OTHER)
 
 
 # ── automatic snapshot & GitHub publish ──────────────────────────────────────
